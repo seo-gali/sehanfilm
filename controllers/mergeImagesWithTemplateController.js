@@ -34,6 +34,36 @@ const FRAMES_WITHOUT_OVERLAY = new Set([
     'film_frame_v',
 ]);
 
+// 합성 결과 저장 폴더
+const FINAL_OUTPUT_DIR = path.resolve('./public/2026_finalOutput');
+
+// 서버가 만든 결과 이미지 이름 형식 (sehanDongbak_YYMMDD_HHmmss_<uuid>.png)
+const RESULT_IMAGE_NAME = /^sehanDongbak_\d{6}_\d{6}_[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.png$/;
+
+// 재업로드 요청의 이미지 이름 검사 후 결과 폴더 안의 경로 반환
+const resolveRetryImagePath = (imageName) => {
+    if (typeof imageName !== 'string' || !RESULT_IMAGE_NAME.test(imageName)) {
+        const error = new Error('재업로드할 이미지 이름이 올바르지 않습니다.');
+        error.status = 400;
+        error.previewSaved = false;
+        error.imageName = null;
+        throw error;
+    }
+
+    const filePath = path.resolve(FINAL_OUTPUT_DIR, imageName);
+
+    // 형식 검사를 통과해도 결과 폴더 밖이면 거부
+    if (path.dirname(filePath) !== FINAL_OUTPUT_DIR) {
+        const error = new Error('재업로드할 이미지 이름이 올바르지 않습니다.');
+        error.status = 400;
+        error.previewSaved = false;
+        error.imageName = null;
+        throw error;
+    }
+
+    return filePath;
+};
+
 // 요청 유효성 검사
 const ensureValidRequest = (imagesData, frameData) => {
     if (!FRAME_TYPES.has(frameData)) {
@@ -89,7 +119,7 @@ const mergeImagesWithTemplateController = async (req, res, next) => {
                 throw error;
             }
 
-            previewPath = path.join('./public/2026_finalOutput', retryImageName);
+            previewPath = resolveRetryImagePath(retryImageName);
             imageName = retryImageName;
 
             // 저장된 preview 파일 존재 여부 확인
