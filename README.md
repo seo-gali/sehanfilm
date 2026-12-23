@@ -40,7 +40,7 @@
 
 ## 필요 패키지
 ```
-npm install sharp nodemon moment dotenv ejs googleapis
+pnpm add sharp nodemon moment dotenv ejs googleapis
 ```
 
 ## 디렉토리 구조
@@ -72,7 +72,7 @@ sehanfilm/
 
 ## 서버 실행
 ```
-npm run dev
+pnpm run dev
 ```
 
 ### 사이트 주소
